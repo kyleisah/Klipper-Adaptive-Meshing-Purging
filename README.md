@@ -215,6 +215,22 @@ This was likely caused by you commenting out a setting in KAMP_Settings.cfg rath
   </p>
   You need to call the purging macros ( LINE_PURGE or VORON_PURGE ) either in your slicer start gcode, or as part of your PRINT_START macro. Be sure to place these macros at the end, so it is called right before the print starts, and the nozzle has been fully heated.
 </details>
+<details>
+  <summary>
+    <b>
+      My slicer's wipe/prime tower doesn't stick on the first layer!
+    </b>
+  </summary>
+  <p>
+  </p>
+  BED_MESH_CALIBRATE builds the mesh bounds from printer.exclude_object.objects, which only contains objects your slicer defines with EXCLUDE_OBJECT_DEFINE. Slicers that generate their own wipe/prime tower for multi-material color changes (e.g. OrcaSlicer, PrusaSlicer) never declare that tower as an excludable object, so its footprint falls outside the adaptive mesh and the tower's first layer can lift in that unmeshed area.
+
+  If you use the slicer's own prime tower instead of KAMP's LINE_PURGE/VORON_PURGE macros, declare the tower's footprint yourself so it gets included in the mesh bounds calculation. This can be done with a machine start G-code snippet or a G-code post-processing script that adds an extra EXCLUDE_OBJECT_DEFINE for the tower (no matching EXCLUDE_OBJECT_START/END needed, since the goal is just to make it visible to the mesh calculation, not to make it cancelable):
+
+  ```
+  EXCLUDE_OBJECT_DEFINE NAME=purge_tower CENTER=<cx>,<cy> POLYGON=[[x_min,y_min],[x_max,y_min],[x_max,y_max],[x_min,y_max]]
+  ```
+</details>
 
 ## Credits:
 
